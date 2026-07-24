@@ -13,7 +13,13 @@ const Page = async () => {
     redirect("/sign-in");
   }
 
-  return <HomeView userName={session.user.name} />;
+  return (
+    <HomeView
+      userEmail={session.user.email}
+      userImage={session.user.image}
+      userName={session.user.name}
+    />
+  );
 };
 
 export default Page;
