@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Bot, Menu, Sparkles, Star, Video, X } from "lucide-react";
+import { Bot, Sparkles, Star, Video, X } from "lucide-react";
 
 import { DashboardUserButton } from "./dashboard-user-button";
 
 interface DashboardSidebarProps {
+  isDesktopOpen: boolean;
+  isMobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
   userEmail: string;
   userImage?: string | null;
   userName: string;
@@ -18,35 +20,29 @@ const navigation = [
 ];
 
 export const DashboardSidebar = ({
+  isDesktopOpen,
+  isMobileOpen,
+  onMobileOpenChange,
   userEmail,
   userImage,
   userName,
 }: DashboardSidebarProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   return (
     <>
-      <button
-        aria-label="Open navigation"
-        className="fixed left-4 top-4 z-30 grid size-11 place-items-center rounded-xl bg-[#06271f] text-white shadow-lg lg:hidden"
-        onClick={() => setIsMenuOpen(true)}
-        type="button"
-      >
-        <Menu className="size-5" />
-      </button>
-
-      {isMenuOpen && (
+      {isMobileOpen && (
         <button
           aria-label="Close navigation"
           className="fixed inset-0 z-30 bg-black/35 backdrop-blur-sm lg:hidden"
-          onClick={() => setIsMenuOpen(false)}
+          onClick={() => onMobileOpenChange(false)}
           type="button"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-[#06271f] px-5 py-6 text-white transition-transform duration-300 lg:translate-x-0 ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-[#06271f] px-5 py-6 text-white transition-transform duration-300 ease-in-out ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${
+          isDesktopOpen ? "lg:translate-x-0" : "lg:-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between">
@@ -61,11 +57,12 @@ export const DashboardSidebar = ({
           </Link>
           <button
             aria-label="Close navigation"
-            className="grid size-9 place-items-center rounded-lg text-emerald-50/70 hover:bg-white/10 lg:hidden"
-            onClick={() => setIsMenuOpen(false)}
+            className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white shadow-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:hidden"
+            onClick={() => onMobileOpenChange(false)}
             type="button"
           >
-            <X className="size-5" />
+            <X aria-hidden="true" className="size-5 stroke-[2.5]" />
+            <span className="sr-only">Close sidebar</span>
           </button>
         </div>
 
@@ -81,7 +78,7 @@ export const DashboardSidebar = ({
               }`}
               href={href}
               key={label}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => onMobileOpenChange(false)}
             >
               <Icon className="size-5" />
               {label}
@@ -94,7 +91,7 @@ export const DashboardSidebar = ({
         <Link
           className="flex h-12 items-center gap-4 rounded-xl px-4 text-sm font-semibold text-emerald-50/65 transition hover:bg-white/7 hover:text-white"
           href="/upgrade"
-          onClick={() => setIsMenuOpen(false)}
+          onClick={() => onMobileOpenChange(false)}
         >
           <Star className="size-5" />
           Upgrade

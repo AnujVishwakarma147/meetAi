@@ -1,30 +1,15 @@
 import { Bot, Video } from "lucide-react";
 
-import { DashboardSidebar } from "@/modules/dashboard/ui/components/dashboard-sidebar";
-import { DashboardUserButton } from "@/modules/dashboard/ui/components/dashboard-user-button";
-
 interface HomeViewProps {
-  userEmail: string;
-  userImage?: string | null;
   userName: string;
 }
 
-export const HomeView = ({
-  userEmail,
-  userImage,
-  userName,
-}: HomeViewProps) => {
+export const HomeView = ({ userName }: HomeViewProps) => {
   return (
-    <div className="min-h-dvh bg-[#f6f8f7] text-zinc-950">
-      <DashboardSidebar
-        userEmail={userEmail}
-        userImage={userImage}
-        userName={userName}
-      />
-
-      <main className="min-h-dvh px-5 pb-8 pt-24 sm:px-8 lg:ml-72 lg:px-10 lg:pt-10">
+    <div className="min-h-[calc(100dvh-4rem)] bg-[#f6f8f7] text-zinc-950 lg:min-h-[calc(100dvh-4.5rem)]">
+      <div className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
             <div>
               <p className="text-sm font-semibold text-emerald-700">Dashboard</p>
               <h1 className="mt-1 text-3xl font-bold tracking-tight">
@@ -34,12 +19,6 @@ export const HomeView = ({
                 Manage your meetings and AI agents from one place.
               </p>
             </div>
-            <DashboardUserButton
-              userEmail={userEmail}
-              userImage={userImage}
-              userName={userName}
-              variant="sign-out"
-            />
           </div>
 
           <section className="mt-9 grid gap-5 md:grid-cols-2">
@@ -80,7 +59,7 @@ export const HomeView = ({
             </p>
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

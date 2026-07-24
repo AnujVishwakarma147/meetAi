@@ -1,0 +1,20 @@
+import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+
+import { createTRPCContext } from "@/trpc/init";
+import { appRouter } from "@/trpc/routers/_app";
+
+const handler = (req: Request) =>
+  fetchRequestHandler({
+    endpoint: "/api/trpc",
+    req,
+    router: appRouter,
+    createContext: () => createTRPCContext({ headers: req.headers }),
+    onError:
+      process.env.NODE_ENV === "development"
+        ? ({ error, path }) => {
+            console.error(`[tRPC] ${path ?? "unknown"}: ${error.message}`);
+          }
+        : undefined,
+  });
+
+export { handler as GET, handler as POST };
