@@ -1,4 +1,5 @@
 import { Bot, Video } from "lucide-react";
+import Link from "next/link";
 
 interface HomeViewProps {
   userName: string;
@@ -30,8 +31,13 @@ export const HomeView = ({ userName }: HomeViewProps) => {
               <p className="mt-2 text-sm leading-6 text-zinc-500">
                 Create a meeting and let Meet.AI capture notes, summaries, and action items.
               </p>
-              <button className="mt-6 h-10 rounded-xl bg-[#0d9f55] px-5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/15 transition hover:bg-[#087c43]" type="button">
-                Create meeting
+              <button
+                className="mt-6 h-10 cursor-not-allowed rounded-xl bg-zinc-200 px-5 text-sm font-semibold text-zinc-500 dark:bg-white/10 dark:text-zinc-400"
+                disabled
+                title="Meeting creation is coming soon"
+                type="button"
+              >
+                Meetings coming soon
               </button>
             </article>
 
@@ -43,9 +49,12 @@ export const HomeView = ({ userName }: HomeViewProps) => {
               <p className="mt-2 text-sm leading-6 text-zinc-500">
                 Configure specialized agents to join, understand, and organize your conversations.
               </p>
-              <button className="mt-6 h-10 rounded-xl border border-zinc-200 bg-white px-5 text-sm font-semibold transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800" type="button">
+              <Link
+                className="mt-6 inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-5 text-sm font-semibold transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 dark:border-white/10 dark:bg-white/5 dark:hover:bg-orange-400/10 dark:hover:text-orange-300"
+                href="/agents"
+              >
                 View agents
-              </button>
+              </Link>
             </article>
           </section>
 

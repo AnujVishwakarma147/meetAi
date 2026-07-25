@@ -1,5 +1,6 @@
 import { createAvatar } from "@dicebear/core";
 import { botttsNeutral, initials } from "@dicebear/collection";
+import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,14 +17,17 @@ export const GeneratedAvatar = ({
     className,
     variant = "initials",
 }: GeneratedAvatarProps) => {
-  const avatar =
-    variant === "botttsNeutral"
-      ? createAvatar(botttsNeutral, { seed })
-      : createAvatar(initials, {
-          seed,
-          fontWeight: 400,
-          fontSize: 50,
-        });
+  const avatar = useMemo(
+    () =>
+      variant === "botttsNeutral"
+        ? createAvatar(botttsNeutral, { seed })
+        : createAvatar(initials, {
+            seed,
+            fontWeight: 400,
+            fontSize: 50,
+          }),
+    [seed, variant],
+  );
   
     return (
         <Avatar className={cn("w-10 h-10", className)}>

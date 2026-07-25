@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bot, Check, Loader2, Sparkles, WandSparkles } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 
 import { GeneratedAvatar } from "@/components/generated-avatar";
 import { Button } from "@/components/ui/button";
@@ -42,12 +43,25 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
 
   const createAgent = useMutation(
     trpc.agents.create.mutationOptions({
-      onSuccess: async () => {
-        await queryClient.invalidateQueries(
-          trpc.agents.getMany.queryFilter(),
+      onSuccess: (createdAgent) => {
+        queryClient.setQueryData(
+          trpc.agents.getMany.queryKey(),
+          (currentAgents) => [
+            createdAgent,
+            ...(currentAgents ?? []).filter(
+              (agent) => agent.id !== createdAgent.id,
+            ),
+          ],
         );
         form.reset();
         onSuccess();
+        toast.success(`${createdAgent.name} is ready to use.`);
+        void queryClient.invalidateQueries(
+          trpc.agents.getMany.queryFilter(),
+        );
+      },
+      onError: (error) => {
+        toast.error(error.message || "Unable to create agent. Try again.");
       },
     }),
   );
@@ -62,19 +76,19 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
         className="px-5 pb-5 sm:px-6"
         onSubmit={form.handleSubmit(onSubmit)}
       >
-        <div className="relative mb-4 overflow-hidden rounded-2xl bg-linear-to-br from-indigo-600 via-violet-600 to-fuchsia-500 p-3.5 text-white shadow-lg shadow-indigo-500/20">
-          <div className="absolute -right-8 -top-10 size-32 rounded-full bg-cyan-300/25 blur-2xl" />
-          <div className="absolute -bottom-12 left-20 size-28 rounded-full bg-fuchsia-200/25 blur-2xl" />
+        <div className="relative mb-4 overflow-hidden rounded-2xl bg-linear-to-br from-[#10231b] via-[#12452f] to-[#087443] p-3.5 text-white shadow-lg shadow-emerald-950/25">
+          <div className="absolute -right-8 -top-10 size-32 rounded-full bg-emerald-300/25 blur-2xl" />
+          <div className="absolute -bottom-12 left-20 size-28 rounded-full bg-teal-200/20 blur-2xl" />
           <div className="relative flex items-center gap-4">
             <div className="rounded-2xl bg-white/95 p-1 shadow-xl">
               <GeneratedAvatar
-                className="size-14 border-0 bg-indigo-50"
+                className="size-14 border-0 bg-emerald-50"
                 seed={agentName}
                 variant="botttsNeutral"
               />
             </div>
             <div className="min-w-0">
-              <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-cyan-100">
+              <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
                 <Sparkles className="size-3.5" />
                 AI-powered teammate
               </div>
@@ -94,7 +108,7 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="flex items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                <Bot className="size-4 text-indigo-500" />
+                <Bot className="size-4 text-emerald-500" />
                 Agent name
               </FormLabel>
               <FormControl>
@@ -102,7 +116,7 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
                   {...field}
                   autoComplete="off"
                   autoFocus
-                  className="h-12 rounded-xl border-zinc-200 bg-zinc-50/60 px-4 focus-visible:border-indigo-500 focus-visible:ring-indigo-500/15 dark:border-white/10 dark:bg-white/5"
+                  className="h-12 rounded-xl border-zinc-200 bg-zinc-50/60 px-4 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/15 dark:border-white/10 dark:bg-white/5"
                   placeholder="e.g. Meeting assistant"
                 />
               </FormControl>
@@ -117,13 +131,13 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="flex items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                <WandSparkles className="size-4 text-violet-500" />
+                <WandSparkles className="size-4 text-teal-500" />
                 Instructions
               </FormLabel>
               <FormControl>
                 <Textarea
                   {...field}
-                  className="min-h-24 resize-none rounded-xl border-zinc-200 bg-zinc-50/60 px-4 py-3 leading-6 focus-visible:border-violet-500 focus-visible:ring-violet-500/15 dark:border-white/10 dark:bg-white/5"
+                  className="min-h-24 resize-none rounded-xl border-zinc-200 bg-zinc-50/60 px-4 py-3 leading-6 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/15 dark:border-white/10 dark:bg-white/5"
                   placeholder="Describe what this agent should do in your meetings..."
                 />
               </FormControl>
@@ -135,7 +149,7 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
         <div className="flex flex-wrap gap-2">
           {["Summarize", "Action items", "Follow-ups"].map((item) => (
             <span
-              className="inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700 dark:border-violet-400/20 dark:bg-violet-400/10 dark:text-violet-300"
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300"
               key={item}
             >
               <Check className="size-3" />
@@ -161,7 +175,7 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
             Cancel
           </Button>
           <Button
-            className="h-11 cursor-pointer rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 px-6 font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-violet-700"
+            className="h-11 cursor-pointer rounded-xl bg-linear-to-r from-emerald-500 to-green-600 px-6 font-semibold text-white shadow-lg shadow-emerald-500/25 transition hover:from-emerald-600 hover:to-green-700 focus-visible:ring-emerald-500/30"
             disabled={createAgent.isPending}
             type="submit"
           >
