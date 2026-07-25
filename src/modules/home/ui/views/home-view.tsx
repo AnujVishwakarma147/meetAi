@@ -6,7 +6,7 @@ interface HomeViewProps {
 
 export const HomeView = ({ userName }: HomeViewProps) => {
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-[#f6f8f7] text-zinc-950 lg:min-h-[calc(100dvh-4.5rem)]">
+    <div className="min-h-[calc(100dvh-4rem)] bg-[#f6f8f7] text-zinc-950 transition-colors dark:bg-[#0d0c12] dark:text-zinc-100 lg:min-h-[calc(100dvh-4.5rem)]">
       <div className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl">
           <div>
@@ -22,7 +22,7 @@ export const HomeView = ({ userName }: HomeViewProps) => {
           </div>
 
           <section className="mt-9 grid gap-5 md:grid-cols-2">
-            <article className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-[0_16px_45px_-32px_rgba(6,39,31,.35)]">
+            <article className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-[0_16px_45px_-32px_rgba(6,39,31,.35)] dark:border-white/10 dark:bg-white/5">
               <span className="grid size-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
                 <Video className="size-5" />
               </span>
@@ -35,7 +35,7 @@ export const HomeView = ({ userName }: HomeViewProps) => {
               </button>
             </article>
 
-            <article className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-[0_16px_45px_-32px_rgba(6,39,31,.35)]">
+            <article className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-[0_16px_45px_-32px_rgba(6,39,31,.35)] dark:border-white/10 dark:bg-white/5">
               <span className="grid size-11 place-items-center rounded-2xl bg-lime-50 text-lime-700">
                 <Bot className="size-5" />
               </span>
@@ -49,7 +49,7 @@ export const HomeView = ({ userName }: HomeViewProps) => {
             </article>
           </section>
 
-          <section className="mt-5 rounded-3xl border border-dashed border-zinc-300 bg-white/70 px-6 py-14 text-center">
+          <section className="mt-5 rounded-3xl border border-dashed border-zinc-300 bg-white/70 px-6 py-14 text-center dark:border-white/15 dark:bg-white/3">
             <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-zinc-100 text-zinc-500">
               <Video className="size-6" />
             </span>

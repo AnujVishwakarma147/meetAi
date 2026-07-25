@@ -38,7 +38,7 @@ export const DashboardShell = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#f6f8f7]">
+    <div className="min-h-dvh bg-[#f6f8f7] transition-colors dark:bg-[#0d0c12]">
       <DashboardSidebar
         isDesktopOpen={isDesktopSidebarOpen}
         isMobileOpen={isMobileSidebarOpen}
