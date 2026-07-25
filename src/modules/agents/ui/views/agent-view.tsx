@@ -1,35 +1,66 @@
 "use client";
 
+import { useDeferredValue, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, Sparkles } from "lucide-react";
 
+import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
-import { GeneratedAvatar } from "@/components/generated-avatar";
-import { LoadingState } from "@/components/loading-state";
+import { Button } from "@/components/ui/button";
+import { DEFAULT_LIMIT, DEFAULT_PAGE } from "@/constants";
 import { useTRPC } from "@/trpc/client";
 
+import { useAgentsFilters } from "../../hooks/use-agents-filters";
+import { AgentPagination } from "../components/agent-pagination";
 import { AgentsListHeader } from "../components/agents-list-header";
+import { AgentsLoading } from "../components/agents-loading";
+import { AgentsSearchFilter } from "../components/agents-search-filter";
+import { columns } from "../components/columns";
+import { DataTable } from "../components/data-table";
 
 export const AgentsView = () => {
   const trpc = useTRPC();
-  const { data, isLoading, isError } = useQuery(
+  const [filters, setFilters] = useAgentsFilters();
+  const deferredSearch = useDeferredValue(
+    filters.search.trim().toLocaleLowerCase(),
+  );
+  const { data, isLoading, isError, refetch } = useQuery(
     trpc.agents.getMany.queryOptions(),
+  );
+  const filteredAgents = useMemo(() => {
+    if (!data || !deferredSearch) {
+      return data ?? [];
+    }
+
+    return data.filter((agent) =>
+      `${agent.name} ${agent.instructions}`
+        .toLocaleLowerCase()
+        .includes(deferredSearch),
+    );
+  }, [data, deferredSearch]);
+  const totalPages = Math.max(
+    DEFAULT_PAGE,
+    Math.ceil(filteredAgents.length / DEFAULT_LIMIT),
+  );
+  const currentPage = Math.min(
+    Math.max(filters.page, DEFAULT_PAGE),
+    totalPages,
+  );
+  const pageStart = (currentPage - 1) * DEFAULT_LIMIT;
+  const visibleAgents = filteredAgents.slice(
+    pageStart,
+    pageStart + DEFAULT_LIMIT,
   );
 
   if (isLoading) {
-    return (
-      <LoadingState
-        title="Loading Agents"
-        description="This may take a few seconds"
-      />
-    );
+    return <AgentsLoading />;
   }
 
   if (isError) {
     return (
       <ErrorState
-        title="Unable to load agents"
         description="Please refresh the page and try again."
+        onRetry={() => void refetch()}
+        title="Unable to load agents"
       />
     );
   }
@@ -39,50 +70,70 @@ export const AgentsView = () => {
       <div className="mx-auto max-w-6xl">
         <AgentsListHeader />
 
+        {!!data?.length && (
+          <AgentsSearchFilter
+            resultCount={filteredAgents.length}
+            totalCount={data.length}
+          />
+        )}
+
         {data?.length ? (
-          <section
-            aria-label="Your agents"
-            className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-          >
-            {data.map((agent) => (
-              <article
-                className="group rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-[0_16px_45px_-32px_rgba(6,39,31,.35)] transition hover:-translate-y-0.5 hover:border-violet-300 dark:border-white/10 dark:bg-white/5 dark:hover:border-violet-400/40"
-                key={agent.id}
-              >
-                <div className="flex items-start gap-4">
-                  <GeneratedAvatar
-                    className="size-12 shrink-0 bg-emerald-50"
-                    seed={agent.name}
-                    variant="botttsNeutral"
-                  />
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold">{agent.name}</h2>
-                    <p className="mt-1 text-xs font-medium text-emerald-700">
-                      AI meeting assistant
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-5 line-clamp-3 min-h-18 text-sm leading-6 text-zinc-500">
-                  {agent.instructions}
-                </p>
-                <div className="mt-5 flex items-center gap-2 border-t border-zinc-100 pt-4 text-xs text-zinc-400">
-                  <Sparkles className="size-3.5 text-emerald-600" />
-                  Updated {new Date(agent.updatedAt).toLocaleDateString()}
-                </div>
-              </article>
-            ))}
-          </section>
+          filteredAgents.length ? (
+            <>
+              <section aria-label="Your agents" className="mt-5">
+                <DataTable
+                  columns={columns}
+                  data={visibleAgents.map((agent) => ({
+                    ...agent,
+                    meetingCount: 0,
+                  }))}
+                />
+              </section>
+
+              <AgentPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+              />
+            </>
+          ) : (
+            <>
+              <section aria-label="Agent search results" className="mt-5">
+                <DataTable
+                  columns={columns}
+                  data={[]}
+                  emptyMessage="No results."
+                />
+              </section>
+              <EmptyState
+                action={
+                  <Button
+                    className="mt-1 cursor-pointer rounded-xl"
+                    onClick={() =>
+                      void setFilters({
+                        page: DEFAULT_PAGE,
+                        search: null,
+                      })
+                    }
+                    type="button"
+                    variant="outline"
+                  >
+                    Clear search
+                  </Button>
+                }
+                className="mt-2"
+                description="Try another agent name or instruction keyword, or clear the current search to see every agent."
+                imageAlt="No matching agents"
+                title="No matching agents"
+              />
+            </>
+          )
         ) : (
-          <section className="mt-8 rounded-3xl border border-dashed border-zinc-300 bg-white/70 px-6 py-16 text-center dark:border-white/15 dark:bg-white/3">
-            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
-              <Bot className="size-6" />
-            </span>
-            <h2 className="mt-4 text-lg font-bold">No agents yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
-              Create your first AI agent and give it instructions for your
-              meetings.
-            </p>
-          </section>
+          <EmptyState
+            className="mt-6"
+            description="Create an agent to join your meetings. Each agent follows your instructions and can interact with participants during the call."
+            imageAlt="An empty agent list"
+            title="Create your first agent"
+          />
         )}
       </div>
     </div>

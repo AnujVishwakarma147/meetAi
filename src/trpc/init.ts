@@ -6,12 +6,14 @@ import { auth } from "@/lib/auth";
 
 interface CreateTRPCContextOptions {
   headers: Headers;
+  session?: Awaited<ReturnType<typeof auth.api.getSession>>;
 }
 
-export const createTRPCContext = async ({
-  headers,
-}: CreateTRPCContextOptions) => {
-  const session = await auth.api.getSession({ headers });
+export const createTRPCContext = async (options: CreateTRPCContextOptions) => {
+  const session =
+    "session" in options
+      ? options.session
+      : await auth.api.getSession({ headers: options.headers });
 
   return { session };
 };

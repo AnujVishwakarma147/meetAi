@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Manrope, Space_Grotesk } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
-import { TRPCReactProvider } from "@/trpc/client";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TRPCReactProvider } from "@/trpc/client";
 
 import "./globals.css";
 
@@ -17,8 +19,13 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Meet.AI",
-  description: "AI-powered meetings and workspace",
+  applicationName: "Meet.AI",
+  description:
+    "Create AI meeting agents, capture decisions, and keep every conversation organized.",
+  title: {
+    default: "Meet.AI — AI-powered meeting workspace",
+    template: "%s | Meet.AI",
+  },
 };
 
 export default function RootLayout({
@@ -34,7 +41,10 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
-          <TRPCReactProvider>{children}</TRPCReactProvider>
+          <NuqsAdapter>
+            <TRPCReactProvider>{children}</TRPCReactProvider>
+          </NuqsAdapter>
+          <Toaster closeButton position="top-right" richColors />
         </ThemeProvider>
       </body>
     </html>
