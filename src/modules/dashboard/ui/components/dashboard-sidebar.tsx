@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Bot, Sparkles, Star, Video, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { BrainCircuit, CalendarClock, Gem, Orbit, X } from "lucide-react";
 
 import { DashboardUserButton } from "./dashboard-user-button";
 
@@ -15,8 +16,20 @@ interface DashboardSidebarProps {
 }
 
 const navigation = [
-  { icon: Video, label: "Meetings", href: "/" },
-  { icon: Bot, label: "Agents", href: "/agents" },
+  {
+    activeClass: "bg-amber-400/12 text-amber-200 ring-1 ring-amber-300/15",
+    href: "/",
+    icon: CalendarClock,
+    iconClass: "bg-amber-400/15 text-amber-300",
+    label: "Meetings",
+  },
+  {
+    activeClass: "bg-violet-400/15 text-violet-200 ring-1 ring-violet-300/20",
+    href: "/agents",
+    icon: BrainCircuit,
+    iconClass: "bg-violet-400/15 text-violet-300",
+    label: "Agents",
+  },
 ];
 
 export const DashboardSidebar = ({
@@ -27,6 +40,8 @@ export const DashboardSidebar = ({
   userImage,
   userName,
 }: DashboardSidebarProps) => {
+  const pathname = usePathname();
+
   return (
     <>
       {isMobileOpen && (
@@ -39,7 +54,7 @@ export const DashboardSidebar = ({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-[#06271f] px-5 py-6 text-white transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col overflow-hidden bg-[#17131f] px-5 py-6 text-white shadow-[20px_0_60px_-35px_rgba(46,16,101,.65)] transition-transform duration-300 ease-in-out before:pointer-events-none before:absolute before:-left-20 before:-top-24 before:size-72 before:rounded-full before:bg-violet-700/15 before:blur-3xl ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isDesktopOpen ? "lg:translate-x-0" : "lg:-translate-x-full"
@@ -47,12 +62,12 @@ export const DashboardSidebar = ({
       >
         <div className="flex items-center justify-between">
           <Link className="flex items-center gap-3" href="/">
-            <span className="grid size-12 place-items-center rounded-2xl bg-emerald-400/15 ring-1 ring-emerald-300/20">
-              <Sparkles className="size-6 text-emerald-300" />
+            <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-lg shadow-violet-950/30 ring-1 ring-white/20">
+              <Orbit className="size-6 text-white" />
             </span>
             <span>
               <span className="block text-2xl font-bold tracking-tight">Meet.AI</span>
-              <span className="block text-xs text-emerald-100/45">Intelligent workspace</span>
+              <span className="block text-xs text-violet-100/45">Intelligent workspace</span>
             </span>
           </Link>
           <button
@@ -66,34 +81,44 @@ export const DashboardSidebar = ({
           </button>
         </div>
 
-        <div className="my-8 h-px bg-white/10" />
+        <div className="my-8 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
         <nav className="space-y-2" aria-label="Main navigation">
-          {navigation.map(({ href, icon: Icon, label }, index) => (
+          {navigation.map(({ activeClass, href, icon: Icon, iconClass, label }) => {
+            const isActive =
+              href === "/" ? pathname === href : pathname.startsWith(href);
+
+            return (
             <Link
-              className={`flex h-12 w-full items-center gap-4 rounded-xl px-4 text-sm font-semibold transition ${
-                index === 0
-                  ? "bg-emerald-400/15 text-emerald-200"
-                  : "text-emerald-50/65 hover:bg-white/7 hover:text-white"
+              className={`flex h-13 w-full items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition ${
+                isActive
+                  ? activeClass
+                  : "text-zinc-400 hover:bg-white/7 hover:text-white"
               }`}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               key={label}
               onClick={() => onMobileOpenChange(false)}
             >
-              <Icon className="size-5" />
+              <span className={`grid size-9 place-items-center rounded-xl ${iconClass}`}>
+                <Icon className="size-4.5" />
+              </span>
               {label}
             </Link>
-          ))}
+            );
+          })}
         </nav>
 
-        <div className="my-8 h-px bg-white/10" />
+        <div className="my-8 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
         <Link
-          className="flex h-12 items-center gap-4 rounded-xl px-4 text-sm font-semibold text-emerald-50/65 transition hover:bg-white/7 hover:text-white"
+          className="flex h-13 items-center gap-3 rounded-2xl px-3 text-sm font-semibold text-zinc-400 transition hover:bg-white/7 hover:text-white"
           href="/upgrade"
           onClick={() => onMobileOpenChange(false)}
         >
-          <Star className="size-5" />
+          <span className="grid size-9 place-items-center rounded-xl bg-rose-400/15 text-rose-300">
+            <Gem className="size-4.5" />
+          </span>
           Upgrade
         </Link>
 

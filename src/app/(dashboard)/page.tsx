@@ -1,14 +1,11 @@
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/session";
 import { HomeView } from "@/modules/home/ui/views/home-view";
 
 const Page = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getCurrentSession();
 
   if (!session) {
     redirect("/sign-in");
