@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -19,6 +20,7 @@ import { DataTable } from "../components/data-table";
 
 export const AgentsView = () => {
   const trpc = useTRPC();
+  const router = useRouter();
   const [filters, setFilters] = useAgentsFilters();
   const deferredSearch = useDeferredValue(
     filters.search.trim().toLocaleLowerCase(),
@@ -87,6 +89,13 @@ export const AgentsView = () => {
                     ...agent,
                     meetingCount: 0,
                   }))}
+                  getRowLabel={(agent) => `Open ${agent.name}`}
+                  onRowClick={(agent) =>
+                    router.push(`/agents/${encodeURIComponent(agent.id)}`)
+                  }
+                  onRowHover={(agent) =>
+                    router.prefetch(`/agents/${encodeURIComponent(agent.id)}`)
+                  }
                 />
               </section>
 

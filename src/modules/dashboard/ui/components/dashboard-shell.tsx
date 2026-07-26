@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -22,8 +21,12 @@ export const DashboardShell = ({
   userName,
 }: DashboardShellProps) => {
   const isMobile = useIsMobile(1024);
-  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] =
+    useState(true);
+
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] =
+    useState(false);
 
   const isSidebarOpen = isMobile
     ? isMobileSidebarOpen
@@ -39,11 +42,19 @@ export const DashboardShell = ({
   };
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-[#f6f8f7] transition-colors dark:bg-[#0d0c12]">
+    <div className="relative min-h-dvh overflow-x-clip bg-[#f5f7f6] transition-colors dark:bg-[#090d0b]">
+      {/* Background decorations */}
       <div
         aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-10 h-16 bg-[#17131f] lg:h-18"
-      />
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -right-48 -top-48 size-[32rem] rounded-full bg-emerald-200/25 blur-3xl dark:bg-emerald-500/5" />
+
+        <div className="absolute -bottom-64 left-1/3 size-[36rem] rounded-full bg-cyan-100/30 blur-3xl dark:bg-cyan-500/5" />
+
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.025)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.018)_1px,transparent_1px)]" />
+      </div>
+
       <DashboardSidebar
         isDesktopOpen={isDesktopSidebarOpen}
         isMobileOpen={isMobileSidebarOpen}
@@ -53,36 +64,33 @@ export const DashboardShell = ({
         userImage={userImage}
         userName={userName}
       />
-      <button
-        aria-expanded={isDesktopSidebarOpen}
-        aria-label={
-          isDesktopSidebarOpen ? "Close sidebar" : "Open sidebar"
-        }
-        className={`fixed top-4 z-50 hidden size-10 cursor-pointer place-items-center rounded-xl border border-white/15 bg-[#2b2633] text-zinc-200 shadow-sm transition-[left,background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-violet-300/40 hover:bg-[#342e3d] hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 motion-reduce:transition-none lg:grid ${
-          isDesktopSidebarOpen ? "left-[14.25rem]" : "left-8"
-        }`}
-        onClick={toggleSidebar}
-        type="button"
-      >
-        {isDesktopSidebarOpen ? (
-          <PanelLeftClose aria-hidden="true" className="size-5" />
-        ) : (
-          <PanelLeftOpen aria-hidden="true" className="size-5" />
-        )}
-      </button>
-      <main
-        className={`min-h-dvh w-full max-w-full overflow-x-clip transition-[margin-left,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[margin-left,width] motion-reduce:transition-none ${
-          isDesktopSidebarOpen
-            ? "lg:ml-72 lg:w-[calc(100%-18rem)]"
-            : "lg:ml-0 lg:w-full"
-        }`}
+
+      <div
+        className={`
+          relative min-h-dvh w-full max-w-full
+          transition-[margin-left,width] duration-500
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+          will-change-[margin-left,width]
+          motion-reduce:transition-none
+          ${
+            isDesktopSidebarOpen
+              ? "lg:ml-72 lg:w-[calc(100%-18rem)]"
+              : "lg:ml-0 lg:w-full"
+          }
+        `}
       >
         <DashboardNavbar
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={toggleSidebar}
         />
-        {children}
-      </main>
+
+        <main
+          className="relative min-h-[calc(100dvh-4rem)] lg:min-h-[calc(100dvh-5rem)]"
+          id="dashboard-content"
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 };

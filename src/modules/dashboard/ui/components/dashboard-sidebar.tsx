@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BrainCircuit,
-  CalendarClock,
+  Bot,
   Gem,
   Orbit,
+  Video,
   X,
 } from "lucide-react";
 
@@ -24,18 +24,14 @@ interface DashboardSidebarProps {
 
 const navigation = [
   {
-    activeClass: "bg-amber-400/12 text-amber-200 ring-1 ring-amber-300/15",
     href: "/",
-    icon: CalendarClock,
-    iconClass: "bg-amber-400/15 text-amber-300",
     label: "Meetings",
+    icon: Video,
   },
   {
-    activeClass: "bg-violet-400/15 text-violet-200 ring-1 ring-violet-300/20",
     href: "/agents",
-    icon: BrainCircuit,
-    iconClass: "bg-violet-400/15 text-violet-300",
     label: "Agents",
+    icon: Bot,
   },
 ];
 
@@ -50,71 +46,111 @@ export const DashboardSidebar = ({
 }: DashboardSidebarProps) => {
   const pathname = usePathname();
 
+  const closeMobileSidebar = () => {
+    onMobileOpenChange(false);
+  };
+
   return (
     <>
       {isMobileOpen && (
         <button
           aria-label="Close navigation"
-          className="fixed inset-0 z-30 bg-black/35 backdrop-blur-sm lg:hidden"
-          onClick={() => onMobileOpenChange(false)}
+          className="fixed inset-0 z-30 bg-zinc-950/50 backdrop-blur-sm lg:hidden"
+          onClick={closeMobileSidebar}
           type="button"
         />
       )}
 
       <aside
         aria-hidden={!isOpen}
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 transform-gpu flex-col overflow-hidden border-r border-white/10 bg-[#17131f] text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none before:pointer-events-none before:absolute before:-left-20 before:-top-24 before:size-72 before:rounded-full before:bg-violet-700/15 before:blur-3xl ${
-          isMobileOpen ? "translate-x-0" : "-translate-x-full"
-        } ${
-          isDesktopOpen ? "lg:translate-x-0" : "lg:-translate-x-full"
-        }`}
+        className={`
+          fixed inset-y-0 left-0 z-40 flex w-72 transform-gpu
+          flex-col border-r border-white/10 bg-[#063a2d]
+          text-white shadow-[20px_0_60px_rgba(0,0,0,0.12)]
+          transition-transform duration-300
+          ${
+            isMobileOpen
+              ? "translate-x-0"
+              : "-translate-x-full"
+          }
+          ${
+            isDesktopOpen
+              ? "lg:translate-x-0"
+              : "lg:-translate-x-full"
+          }
+        `}
         inert={!isOpen}
       >
-        <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5 lg:h-18">
-          <Link className="flex items-center gap-3" href="/">
-            <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-lg shadow-violet-950/30 ring-1 ring-white/20">
-              <Orbit className="size-6 text-white" />
+        {/* Logo */}
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
+          <Link
+            className="flex items-center gap-3"
+            href="/"
+            onClick={closeMobileSidebar}
+          >
+            <span className="grid size-11 place-items-center rounded-2xl bg-emerald-400 text-emerald-950 shadow-md">
+              <Orbit className="size-6" />
             </span>
-            <span>
-              <span className="block text-2xl font-bold tracking-tight">Meet.AI</span>
-              <span className="block text-xs text-violet-100/45">Intelligent workspace</span>
+
+            <span className="text-xl font-bold tracking-tight">
+              Meet<span className="text-emerald-300">.AI</span>
             </span>
           </Link>
+
           <button
             aria-label="Close navigation"
-            className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white shadow-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:hidden"
-            onClick={() => onMobileOpenChange(false)}
+            className="grid size-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+            onClick={closeMobileSidebar}
             type="button"
           >
-            <X aria-hidden="true" className="size-5 stroke-[2.5]" />
-            <span className="sr-only">Close sidebar</span>
+            <X className="size-5" />
           </button>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-8">
-          <nav className="space-y-2" aria-label="Main navigation">
+        <div className="flex min-h-0 flex-1 flex-col px-4 py-6">
+          {/* Main navigation */}
+          <nav
+            aria-label="Main navigation"
+            className="space-y-2"
+          >
             {navigation.map(
-              ({ activeClass, href, icon: Icon, iconClass, label }) => {
+              ({ href, label, icon: Icon }) => {
                 const isActive =
-                  href === "/" ? pathname === href : pathname.startsWith(href);
+                  href === "/"
+                    ? pathname === href
+                    : pathname.startsWith(href);
 
                 return (
                   <Link
-                    className={`flex h-13 w-full items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition ${
-                      isActive
-                        ? activeClass
-                        : "text-zinc-400 hover:bg-white/7 hover:text-white"
-                    }`}
-                    aria-current={isActive ? "page" : undefined}
+                    aria-current={
+                      isActive ? "page" : undefined
+                    }
+                    className={`
+                      flex h-12 items-center gap-3 rounded-xl px-3
+                      text-sm font-semibold transition
+                      ${
+                        isActive
+                          ? "bg-white text-emerald-950 shadow-sm"
+                          : "text-emerald-50/65 hover:bg-white/10 hover:text-white"
+                      }
+                    `}
                     href={href}
-                    key={label}
-                    onClick={() => onMobileOpenChange(false)}
+                    key={href}
+                    onClick={closeMobileSidebar}
                   >
                     <span
-                      className={`grid size-9 place-items-center rounded-xl ${iconClass}`}
+                      className={`
+                        grid size-9 place-items-center rounded-xl
+                        ${
+                          isActive
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-white/8 text-emerald-200"
+                        }
+                      `}
                     >
                       <Icon className="size-4.5" />
                     </span>
+
                     {label}
                   </Link>
                 );
@@ -122,20 +158,35 @@ export const DashboardSidebar = ({
             )}
           </nav>
 
-          <div className="my-8 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+          <div className="my-5 h-px bg-white/10" />
 
+          {/* Upgrade */}
           <Link
-            className="flex h-13 items-center gap-3 rounded-2xl px-3 text-sm font-semibold text-zinc-400 transition hover:bg-white/7 hover:text-white"
+            className={`
+              flex h-12 items-center gap-3 rounded-xl px-3
+              text-sm font-semibold transition
+              ${
+                pathname.startsWith("/upgrade")
+                  ? "bg-white text-emerald-950 shadow-sm"
+                  : "text-emerald-50/65 hover:bg-white/10 hover:text-white"
+              }
+            `}
             href="/upgrade"
-            onClick={() => onMobileOpenChange(false)}
+            onClick={closeMobileSidebar}
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-rose-400/15 text-rose-300">
+            <span className="grid size-9 place-items-center rounded-xl bg-amber-400 text-amber-950">
               <Gem className="size-4.5" />
             </span>
-            Upgrade
+
+            <span className="flex-1">Upgrade</span>
+
+            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+              Pro
+            </span>
           </Link>
 
-          <div className="mt-auto pt-8">
+          {/* User */}
+          <div className="mt-auto pt-6">
             <DashboardUserButton
               userEmail={userEmail}
               userImage={userImage}
