@@ -10,7 +10,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  Sparkles,
 } from "lucide-react";
 
 import { DashboardCommand } from "./dashboard-command";
@@ -22,6 +21,22 @@ interface DashboardNavbarProps {
 }
 
 const getPageDetails = (pathname: string) => {
+  if (pathname.startsWith("/meetings/")) {
+    return {
+      title: "Meeting details",
+      description: "Review the meeting, agent, and AI-generated insights",
+      icon: CalendarDays,
+    };
+  }
+
+  if (pathname.startsWith("/meetings")) {
+    return {
+      title: "Meetings",
+      description: "Plan conversations and review meeting insights",
+      icon: CalendarDays,
+    };
+  }
+
   if (pathname.startsWith("/agents/")) {
     return {
       title: "Agent details",
@@ -47,8 +62,8 @@ const getPageDetails = (pathname: string) => {
   }
 
   return {
-    title: "Meetings",
-    description: "Review conversations, summaries and insights",
+    title: "Dashboard",
+    description: "Your Meet.AI workspace overview",
     icon: CalendarDays,
   };
 };
@@ -59,18 +74,11 @@ export const DashboardNavbar = ({
 }: DashboardNavbarProps) => {
   const pathname = usePathname();
   const [commandOpen, setCommandOpen] = useState(false);
-  const [shortcutLabel, setShortcutLabel] = useState("Ctrl K");
 
   const pageDetails = getPageDetails(pathname);
   const PageIcon = pageDetails.icon;
 
   useEffect(() => {
-    const isMac =
-      typeof navigator !== "undefined" &&
-      /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
-
-    setShortcutLabel(isMac ? "⌘ K" : "Ctrl K");
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.key.toLowerCase() === "k" &&
@@ -148,7 +156,7 @@ export const DashboardNavbar = ({
 
             <kbd className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold text-zinc-500 shadow-sm sm:inline-flex dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
               <Command aria-hidden="true" className="size-3" />
-              {shortcutLabel}
+              Ctrl K
             </kbd>
           </button>
 

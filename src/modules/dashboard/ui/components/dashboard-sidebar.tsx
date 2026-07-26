@@ -24,7 +24,7 @@ interface DashboardSidebarProps {
 
 const navigation = [
   {
-    href: "/",
+    href: "/meetings",
     label: "Meetings",
     icon: Video,
   },
@@ -115,10 +115,7 @@ export const DashboardSidebar = ({
           >
             {navigation.map(
               ({ href, label, icon: Icon }) => {
-                const isActive =
-                  href === "/"
-                    ? pathname === href
-                    : pathname.startsWith(href);
+                const isActive = pathname.startsWith(href);
 
                 return (
                   <Link
