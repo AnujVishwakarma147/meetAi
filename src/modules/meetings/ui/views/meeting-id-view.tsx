@@ -30,9 +30,12 @@ import {
 import { useConfirm } from "@/hooks/use-confirm";
 import { useTRPC } from "@/trpc/client";
 
+import { CancelledState } from "../components/cancelled-state";
 import { MeetingDetailLoading } from "../components/meeting-detail-loading";
 import { MeetingStatusBadge } from "../components/meeting-status-badge";
+import { ProcessingState } from "../components/processing-state";
 import { UpdateMeetingDialog } from "../components/update-meeting-dialog";
+import { UpcomingState } from "../components/upcoming-state";
 
 interface MeetingIdViewProps {
   meetingId: string;
@@ -85,6 +88,38 @@ export const MeetingIdView = ({ meetingId }: MeetingIdViewProps) => {
       },
     }),
   );
+  const startMeeting = useMutation(
+    trpc.meetings.update.mutationOptions({
+      onSuccess: (updatedMeeting) => {
+        queryClient.setQueryData(
+          trpc.meetings.getOne.queryKey({ id: updatedMeeting.id }),
+          (currentMeeting) =>
+            currentMeeting
+              ? { ...currentMeeting, ...updatedMeeting }
+              : {
+                  ...updatedMeeting,
+                  agentName: meeting?.agentName ?? "AI agent",
+                },
+        );
+        queryClient.setQueryData(
+          trpc.meetings.getMany.queryKey(),
+          (currentMeetings) =>
+            currentMeetings?.map((currentMeeting) =>
+              currentMeeting.id === updatedMeeting.id
+                ? { ...currentMeeting, ...updatedMeeting }
+                : currentMeeting,
+            ),
+        );
+        toast.success(`${updatedMeeting.name} is now active.`);
+        void queryClient.invalidateQueries(
+          trpc.meetings.getMany.queryFilter(),
+        );
+      },
+      onError: (error) => {
+        toast.error(error.message || "Unable to start meeting. Try again.");
+      },
+    }),
+  );
 
   const handleDelete = async () => {
     const confirmed = await confirmDelete();
@@ -92,6 +127,19 @@ export const MeetingIdView = ({ meetingId }: MeetingIdViewProps) => {
     if (confirmed) {
       removeMeeting.mutate({ id: meetingId });
     }
+  };
+
+  const handleStart = () => {
+    if (!meeting) {
+      return;
+    }
+
+    startMeeting.mutate({
+      agentId: meeting.agentId,
+      id: meeting.id,
+      name: meeting.name,
+      status: "active",
+    });
   };
 
   if (isLoading) {
@@ -165,6 +213,16 @@ export const MeetingIdView = ({ meetingId }: MeetingIdViewProps) => {
             </DropdownMenu>
           </header>
 
+          {meeting.status === "upcoming" ? (
+            <UpcomingState
+              isPending={startMeeting.isPending}
+              onStart={handleStart}
+            />
+          ) : meeting.status === "processing" ? (
+            <ProcessingState />
+          ) : meeting.status === "cancelled" ? (
+            <CancelledState />
+          ) : (
           <section className="mt-8 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-[0_24px_80px_-45px_rgba(5,150,105,.4)] dark:border-white/10 dark:bg-white/5">
             <div className="relative overflow-hidden bg-linear-to-br from-[#0b3026] via-[#106042] to-[#0a8d52] px-6 py-8 text-white sm:px-8">
               <div className="absolute -right-20 -top-28 size-72 rounded-full bg-emerald-200/20 blur-3xl" />
@@ -273,6 +331,7 @@ export const MeetingIdView = ({ meetingId }: MeetingIdViewProps) => {
               </aside>
             </div>
           </section>
+          )}
         </div>
       </div>
 

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bot,
-  Gem,
   Orbit,
   Video,
   X,
@@ -64,7 +63,7 @@ export const DashboardSidebar = ({
       <aside
         aria-hidden={!isOpen}
         className={`
-          fixed inset-y-0 left-0 z-40 flex w-72 transform-gpu
+          fixed inset-y-0 left-0 z-40 flex w-76 transform-gpu
           flex-col border-r border-white/10 bg-[#063a2d]
           text-white shadow-[20px_0_60px_rgba(0,0,0,0.12)]
           transition-transform duration-300
@@ -154,33 +153,6 @@ export const DashboardSidebar = ({
               },
             )}
           </nav>
-
-          <div className="my-5 h-px bg-white/10" />
-
-          {/* Upgrade */}
-          <Link
-            className={`
-              flex h-12 items-center gap-3 rounded-xl px-3
-              text-sm font-semibold transition
-              ${
-                pathname.startsWith("/upgrade")
-                  ? "bg-white text-emerald-950 shadow-sm"
-                  : "text-emerald-50/65 hover:bg-white/10 hover:text-white"
-              }
-            `}
-            href="/upgrade"
-            onClick={closeMobileSidebar}
-          >
-            <span className="grid size-9 place-items-center rounded-xl bg-amber-400 text-amber-950">
-              <Gem className="size-4.5" />
-            </span>
-
-            <span className="flex-1">Upgrade</span>
-
-            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
-              Pro
-            </span>
-          </Link>
 
           {/* User */}
           <div className="mt-auto pt-6">

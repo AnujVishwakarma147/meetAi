@@ -1,17 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
-  ChevronDown,
-  CreditCard,
-  Gem,
+  ChevronRight,
+  CircleUserRound,
+  HelpCircle,
   LogOut,
-  UserRound,
+  Settings,
+  SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { GeneratedAvatar } from "@/components/generated-avatar";
 import { authClient } from "@/lib/auth-client";
+
+import {
+  AccountPanelDialog,
+  type AccountPanel,
+} from "./account-panel-dialog";
 
 interface DashboardUserButtonProps {
   userEmail: string;
@@ -19,6 +26,36 @@ interface DashboardUserButtonProps {
   userName: string;
   variant?: "profile" | "sign-out";
 }
+
+interface AccountAvatarProps {
+  className: string;
+  userImage?: string | null;
+  userName: string;
+}
+
+const AccountAvatar = ({
+  className,
+  userImage,
+  userName,
+}: AccountAvatarProps) => {
+  if (userImage) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt={userName}
+        className={`${className} rounded-full object-cover`}
+        src={userImage}
+      />
+    );
+  }
+
+  return (
+    <GeneratedAvatar
+      className={`${className} border-0 bg-teal-500 text-white ring-0`}
+      seed={userName}
+    />
+  );
+};
 
 export const DashboardUserButton = ({
   userEmail,
@@ -28,18 +65,15 @@ export const DashboardUserButton = ({
 }: DashboardUserButtonProps) => {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
-
   const [isOpen, setIsOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<AccountPanel | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
 
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(target)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(target)) {
         setIsOpen(false);
       }
     };
@@ -54,11 +88,7 @@ export const DashboardUserButton = ({
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        handlePointerDown,
-      );
-
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
@@ -86,6 +116,16 @@ export const DashboardUserButton = ({
     router.push("/upgrade");
   };
 
+  const openPanel = (panel: AccountPanel) => {
+    setIsOpen(false);
+    setActivePanel(panel);
+  };
+
+  const navigateFromPanel = (href: string) => {
+    setActivePanel(null);
+    router.push(href);
+  };
+
   if (variant === "sign-out") {
     return (
       <button
@@ -100,138 +140,151 @@ export const DashboardUserButton = ({
     );
   }
 
+  const menuItemClass =
+    "flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium text-white/90 transition hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none";
+
   return (
     <div className="relative" ref={containerRef}>
-      {/* Dropdown */}
       {isOpen && (
         <div
           aria-label="Account menu"
-          className="absolute inset-x-0 bottom-[calc(100%+12px)] z-50 overflow-hidden rounded-3xl border border-emerald-200/15 bg-[#0a3b2f]/98 text-white shadow-[0_28px_80px_-18px_rgba(0,0,0,0.65)] ring-1 ring-black/10 backdrop-blur-xl animate-in fade-in-0 slide-in-from-bottom-2"
+          className="absolute inset-x-0 bottom-[calc(100%+10px)] z-50 w-full overflow-hidden rounded-[22px] border border-white/10 bg-[#2f2f2f] p-2 text-white shadow-[0_24px_70px_rgba(0,0,0,.55)] ring-1 ring-black/20 animate-in fade-in-0 slide-in-from-bottom-2"
           id="dashboard-account-menu"
           role="menu"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-14 size-36 rounded-full bg-emerald-300/10 blur-3xl"
-          />
-
-          <div className="relative border-b border-white/10 p-4">
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-300/10">
-                <UserRound aria-hidden="true" className="size-4.5" />
+          <button
+            className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/8 focus-visible:bg-white/8 focus-visible:outline-none"
+            onClick={() => openPanel("profile")}
+            role="menuitem"
+            type="button"
+          >
+            <AccountAvatar
+              className="size-9 shrink-0"
+              userImage={userImage}
+              userName={userName}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold">
+                {userName}
               </span>
+              <span className="mt-0.5 block text-sm text-white/55">Free</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-white/80" />
+          </button>
 
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold">
-                  {userName}
-                </p>
+          <div className="mx-3 my-2 h-px bg-white/15" />
 
-                <p className="mt-0.5 truncate text-xs text-emerald-100/50">
-                  {userEmail}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative space-y-1.5 p-2.5">
+          <div className="space-y-0.5">
             <button
-              className="group/action flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 text-sm font-medium text-emerald-50/70 transition-all hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white focus-visible:outline-none"
+              className={menuItemClass}
               onClick={openUpgrade}
               role="menuitem"
               type="button"
             >
-              <span className="grid size-9 place-items-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/10 transition-transform group-hover/action:scale-105">
-                <CreditCard aria-hidden="true" className="size-4" />
-              </span>
-
-              <span className="flex-1 text-left">Billing and plans</span>
-
-              <Gem
-                aria-hidden="true"
-                className="size-3.5 text-amber-300/80 transition-transform group-hover/action:-translate-y-0.5 group-hover/action:scale-110"
-              />
+              <Sparkles className="size-5" />
+              Upgrade plan
             </button>
-
             <button
-              className="group/action flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 text-sm font-medium text-emerald-50/70 transition-all hover:bg-red-400/10 hover:text-red-200 focus-visible:bg-red-400/10 focus-visible:text-red-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={isSigningOut}
-              onClick={onSignOut}
+              className={menuItemClass}
+              onClick={() => openPanel("personalization")}
               role="menuitem"
               type="button"
             >
-              <span className="grid size-9 place-items-center rounded-xl bg-red-400/10 text-red-300 ring-1 ring-red-300/10 transition-transform group-hover/action:scale-105">
-                <LogOut
-                  aria-hidden="true"
-                  className={`size-4 ${isSigningOut ? "animate-pulse" : ""}`}
-                />
-              </span>
-
-              <span className="flex-1 text-left">
-                {isSigningOut ? "Signing out..." : "Sign out"}
-              </span>
+              <SlidersHorizontal className="size-5" />
+              Personalization
+            </button>
+            <button
+              className={menuItemClass}
+              onClick={() => openPanel("profile")}
+              role="menuitem"
+              type="button"
+            >
+              <CircleUserRound className="size-5" />
+              Profile
+            </button>
+            <button
+              className={menuItemClass}
+              onClick={() => openPanel("settings")}
+              role="menuitem"
+              type="button"
+            >
+              <Settings className="size-5" />
+              Settings
             </button>
           </div>
+
+          <div className="mx-3 my-2 h-px bg-white/15" />
+
+          <button
+            className={menuItemClass}
+            onClick={() => openPanel("help")}
+            role="menuitem"
+            type="button"
+          >
+            <HelpCircle className="size-5" />
+            <span className="flex-1">Help</span>
+            <ChevronRight className="size-5 text-white/80" />
+          </button>
+          <button
+            className={`${menuItemClass} hover:bg-red-500/15 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-60`}
+            disabled={isSigningOut}
+            onClick={onSignOut}
+            role="menuitem"
+            type="button"
+          >
+            <LogOut
+              className={`size-5 ${isSigningOut ? "animate-pulse" : ""}`}
+            />
+            {isSigningOut ? "Signing out..." : "Log out"}
+          </button>
         </div>
       )}
 
-      {/* Profile trigger */}
-      <button
-        aria-controls="dashboard-account-menu"
-        aria-expanded={isOpen}
-        aria-haspopup="menu"
-        className="group relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-emerald-200/15 bg-linear-to-r from-white/9 to-emerald-300/5 p-2.5 text-left shadow-[0_12px_35px_-18px_rgba(0,0,0,0.7)] ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-200/25 hover:from-white/12 hover:to-emerald-300/8 hover:shadow-[0_18px_45px_-20px_rgba(0,0,0,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
-        onClick={() => setIsOpen((current) => !current)}
-        type="button"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-10 size-24 rounded-full bg-emerald-300/8 blur-2xl"
-        />
-
-        <span className="relative shrink-0">
-          {userImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              alt={userName}
-              className="size-12 rounded-2xl object-cover ring-2 ring-white/15"
-              src={userImage}
-            />
-          ) : (
-            <GeneratedAvatar
-              className="size-12 rounded-2xl border-0 ring-2 ring-white/15"
-              seed={userName}
-            />
-          )}
-
-          <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-[#0a3b2f] bg-emerald-400 shadow-sm" />
-        </span>
-
-        <span className="relative min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-white">
-            {userName}
-          </span>
-
-          <span className="mt-0.5 block truncate text-[11px] text-emerald-100/45">
-            {userEmail}
-          </span>
-        </span>
-
-        <span
-          className={`relative grid size-9 shrink-0 place-items-center rounded-xl text-emerald-100/55 ring-1 ring-white/5 transition-all ${
-            isOpen
-              ? "bg-emerald-300/15 text-emerald-200"
-              : "bg-white/5 group-hover:bg-white/10 group-hover:text-white"
-          }`}
+      <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-black/30 p-2 shadow-lg">
+        <button
+          aria-controls="dashboard-account-menu"
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl p-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          onClick={() => setIsOpen((current) => !current)}
+          type="button"
         >
-          <ChevronDown
-            aria-hidden="true"
-            className={`
-              size-4 transition-transform duration-300
-              ${isOpen ? "rotate-180" : ""}
-            `}
+          <AccountAvatar
+            className="size-9 shrink-0"
+            userImage={userImage}
+            userName={userName}
           />
-        </span>
-      </button>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-white">
+              {userName}
+            </span>
+            <span className="mt-0.5 block text-xs text-white/55">Free</span>
+          </span>
+        </button>
+
+        <button
+          className="h-10 shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/8 px-4 text-sm font-semibold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          onClick={openUpgrade}
+          type="button"
+        >
+          Upgrade
+        </button>
+      </div>
+
+      <AccountPanelDialog
+        onNavigate={navigateFromPanel}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActivePanel(null);
+          }
+        }}
+        onPanelChange={setActivePanel}
+        open={activePanel !== null}
+        panel={activePanel}
+        userEmail={userEmail}
+        userImage={userImage}
+        userName={userName}
+      />
     </div>
   );
 };

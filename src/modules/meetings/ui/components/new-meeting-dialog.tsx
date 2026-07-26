@@ -62,9 +62,9 @@ export const NewMeetingDialog = ({
 
   return (
     <ResponsiveDialog
-      className="gap-0 overflow-hidden rounded-3xl border-0 bg-white p-0 shadow-2xl ring-1 ring-black/5 dark:bg-[#151817] dark:ring-white/10 sm:max-w-xl"
-      description="Choose an AI agent and give your meeting a clear name."
-      headerClassName="px-6 pb-5 pt-6 text-left [&_[data-slot=dialog-description]]:text-sm [&_[data-slot=dialog-title]]:text-2xl [&_[data-slot=dialog-title]]:font-bold"
+      className="gap-0 overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-2xl ring-1 ring-black/5 [&>[data-slot=dialog-close]]:right-5 [&>[data-slot=dialog-close]]:top-5 [&>[data-slot=dialog-close]]:size-8 dark:bg-[#151817] dark:ring-white/10 sm:max-w-[672px]"
+      description="Create a new meeting"
+      headerClassName="px-8 pb-5 pt-8 text-left [&_[data-slot=dialog-description]]:text-base [&_[data-slot=dialog-title]]:text-2xl [&_[data-slot=dialog-title]]:font-bold"
       onOpenChange={onOpenChange}
       open={open}
       overlayClassName="bg-black/35"
@@ -77,7 +77,7 @@ export const NewMeetingDialog = ({
           isPending={createMeeting.isPending}
           onCancel={() => onOpenChange(false)}
           onSubmit={handleSubmit}
-          submitLabel="Create meeting"
+          submitLabel="Create"
         />
       )}
     </ResponsiveDialog>

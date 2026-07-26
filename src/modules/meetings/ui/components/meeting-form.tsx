@@ -1,9 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bot, CalendarPlus, Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { ChevronsUpDown, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { useRouter } from "next/navigation";
 
+import { GeneratedAvatar } from "@/components/generated-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -21,6 +24,8 @@ import {
 
 import { meetingFormSchema } from "../../schemas";
 import type { MeetingFormInput } from "../../types";
+
+import { AgentPickerDialog } from "./agent-picker-dialog";
 
 interface MeetingFormProps {
   agents: Array<{
@@ -46,6 +51,8 @@ export const MeetingForm = ({
   showStatus = false,
   submitLabel,
 }: MeetingFormProps) => {
+  const router = useRouter();
+  const [isAgentPickerOpen, setIsAgentPickerOpen] = useState(false);
   const form = useForm<MeetingFormInput>({
     resolver: zodResolver(meetingFormSchema),
     defaultValues: {
@@ -55,32 +62,33 @@ export const MeetingForm = ({
     },
   });
   const isDisabled = isPending || agents.length === 0;
+  const selectedAgentId = useWatch({
+    control: form.control,
+    name: "agentId",
+  });
+  const selectedAgent = agents.find(
+    (agent) => agent.id === selectedAgentId,
+  );
 
   return (
     <Form {...form}>
       <form
-        className="space-y-5 px-6 pb-6"
+        className="space-y-5 px-8 pb-8"
         onSubmit={form.handleSubmit(onSubmit)}
       >
-        <div className="grid size-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-300/10">
-          <CalendarPlus className="size-6" />
-        </div>
-
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-sm font-semibold">
-                Meeting name
-              </FormLabel>
+              <FormLabel className="text-base font-medium">Name</FormLabel>
               <FormControl>
                 <Input
                   {...field}
                   autoComplete="off"
                   autoFocus
-                  className="h-12 rounded-xl border-zinc-200 px-4 dark:border-white/15 dark:bg-white/5"
-                  placeholder="e.g. Weekly product sync"
+                  className="h-12 rounded-xl border-zinc-200 bg-white px-4 text-base shadow-none placeholder:text-zinc-400 dark:border-white/15 dark:bg-white/5"
+                  placeholder="e.g. Math Consultations"
                 />
               </FormControl>
               <FormMessage />
@@ -93,33 +101,60 @@ export const MeetingForm = ({
           name="agentId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="flex items-center gap-2 text-sm font-semibold">
-                <Bot className="size-4 text-emerald-600" />
-                AI agent
-              </FormLabel>
+              <FormLabel className="text-base font-medium">Agent</FormLabel>
               <FormControl>
-                <NativeSelect
-                  className="w-full [&_[data-slot=native-select]]:h-12 [&_[data-slot=native-select]]:rounded-xl [&_[data-slot=native-select]]:border-zinc-200 [&_[data-slot=native-select]]:px-4 dark:[&_[data-slot=native-select]]:border-white/15"
+                <Button
+                  aria-expanded={isAgentPickerOpen}
+                  aria-haspopup="dialog"
+                  className="h-12 w-full justify-between rounded-xl border-zinc-200 bg-zinc-50 px-4 text-left text-base font-normal hover:bg-zinc-100 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
                   disabled={agents.length === 0}
-                  onBlur={field.onBlur}
-                  onChange={field.onChange}
+                  onClick={() => setIsAgentPickerOpen(true)}
                   ref={field.ref}
-                  value={field.value}
+                  type="button"
+                  variant="outline"
                 >
-                  {agents.length === 0 ? (
-                    <NativeSelectOption value="">
-                      Create an agent first
-                    </NativeSelectOption>
+                  {selectedAgent ? (
+                    <span className="flex min-w-0 items-center gap-3">
+                      <GeneratedAvatar
+                        className="size-8 shrink-0"
+                        seed={selectedAgent.name}
+                        variant="botttsNeutral"
+                      />
+                      <span className="truncate">{selectedAgent.name}</span>
+                    </span>
                   ) : (
-                    agents.map((agent) => (
-                      <NativeSelectOption key={agent.id} value={agent.id}>
-                        {agent.name}
-                      </NativeSelectOption>
-                    ))
+                    <span className="text-zinc-400">
+                      {agents.length === 0
+                        ? "Create an agent first"
+                        : "Select an agent"}
+                    </span>
                   )}
-                </NativeSelect>
+                  <ChevronsUpDown className="size-4 shrink-0 text-zinc-500" />
+                </Button>
               </FormControl>
               <FormMessage />
+
+              <AgentPickerDialog
+                agents={agents}
+                onCreateAgent={() => router.push("/agents?create=1")}
+                onOpenChange={setIsAgentPickerOpen}
+                onSelect={(agentId) => {
+                  field.onChange(agentId);
+                  field.onBlur();
+                }}
+                open={isAgentPickerOpen}
+              />
+
+              <p className="px-1 text-sm text-zinc-400">
+                Not found what you&apos;re looking for?{" "}
+                <button
+                  className="cursor-pointer font-medium text-emerald-600 hover:text-emerald-700 hover:underline dark:text-emerald-400"
+                  onClick={() => router.push("/agents?create=1")}
+                  type="button"
+                >
+                  Create new agent
+                </button>
+              </p>
             </FormItem>
           )}
         />
@@ -133,7 +168,7 @@ export const MeetingForm = ({
                 <FormLabel className="text-sm font-semibold">Status</FormLabel>
                 <FormControl>
                   <NativeSelect
-                    className="w-full [&_[data-slot=native-select]]:h-12 [&_[data-slot=native-select]]:rounded-xl [&_[data-slot=native-select]]:border-zinc-200 [&_[data-slot=native-select]]:px-4 dark:[&_[data-slot=native-select]]:border-white/15"
+                    className="w-full **:data-[slot=native-select]:h-12 **:data-[slot=native-select]:rounded-xl **:data-[slot=native-select]:border-zinc-200 **:data-[slot=native-select]:px-4 dark:**:data-[slot=native-select]:border-white/15"
                     onBlur={field.onBlur}
                     onChange={field.onChange}
                     ref={field.ref}
@@ -175,9 +210,9 @@ export const MeetingForm = ({
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-3 border-t border-zinc-100 pt-5 dark:border-white/10">
+        <div className="flex items-center justify-between pt-1">
           <Button
-            className="h-11 cursor-pointer rounded-xl px-5"
+            className="h-12 cursor-pointer rounded-xl px-5 text-base font-medium"
             disabled={isPending}
             onClick={onCancel}
             type="button"
@@ -186,7 +221,7 @@ export const MeetingForm = ({
             Cancel
           </Button>
           <Button
-            className="h-11 cursor-pointer rounded-xl bg-emerald-600 px-6 font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700"
+            className="h-12 cursor-pointer rounded-xl bg-emerald-600 px-6 text-base font-medium text-white hover:bg-emerald-700"
             disabled={isDisabled}
             type="submit"
           >
