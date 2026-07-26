@@ -74,7 +74,7 @@ export const DashboardShell = ({
           motion-reduce:transition-none
           ${
             isDesktopSidebarOpen
-              ? "lg:ml-72 lg:w-[calc(100%-18rem)]"
+              ? "lg:ml-76 lg:w-[calc(100%-19rem)]"
               : "lg:ml-0 lg:w-full"
           }
         `}

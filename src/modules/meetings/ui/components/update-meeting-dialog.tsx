@@ -77,9 +77,9 @@ export const UpdateMeetingDialog = ({
 
   return (
     <ResponsiveDialog
-      className="gap-0 overflow-hidden rounded-3xl border-0 bg-white p-0 shadow-2xl ring-1 ring-black/5 dark:bg-[#151817] dark:ring-white/10 sm:max-w-xl"
+      className="gap-0 overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-2xl ring-1 ring-black/5 *:data-[slot=dialog-close]:right-5 *:data-[slot=dialog-close]:top-5 *:data-[slot=dialog-close]:size-8 dark:bg-[#151817] dark:ring-white/10 sm:max-w-2xl"
       description="Change the meeting details, agent, or current status."
-      headerClassName="px-6 pb-5 pt-6 text-left [&_[data-slot=dialog-description]]:text-sm [&_[data-slot=dialog-title]]:text-2xl [&_[data-slot=dialog-title]]:font-bold"
+      headerClassName="px-8 pb-5 pt-8 text-left [&_[data-slot=dialog-description]]:text-base [&_[data-slot=dialog-title]]:text-2xl [&_[data-slot=dialog-title]]:font-bold"
       onOpenChange={onOpenChange}
       open={open}
       overlayClassName="bg-black/35"
@@ -98,7 +98,7 @@ export const UpdateMeetingDialog = ({
           onCancel={() => onOpenChange(false)}
           onSubmit={handleSubmit}
           showStatus
-          submitLabel="Update meeting"
+          submitLabel="Update"
         />
       )}
     </ResponsiveDialog>

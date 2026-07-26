@@ -18,7 +18,11 @@ import { AgentsSearchFilter } from "../components/agents-search-filter";
 import { columns } from "../components/columns";
 import { DataTable } from "../components/data-table";
 
-export const AgentsView = () => {
+interface AgentsViewProps {
+  openCreateAgent?: boolean;
+}
+
+export const AgentsView = ({ openCreateAgent = false }: AgentsViewProps) => {
   const trpc = useTRPC();
   const router = useRouter();
   const [filters, setFilters] = useAgentsFilters();
@@ -70,7 +74,7 @@ export const AgentsView = () => {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-[#f6f8f7] px-5 py-8 text-zinc-950 transition-colors dark:bg-[#0d0c12] dark:text-zinc-100 sm:px-8 lg:min-h-[calc(100dvh-4.5rem)] lg:px-10 lg:py-10">
       <div className="mx-auto max-w-6xl">
-        <AgentsListHeader />
+        <AgentsListHeader openCreateAgent={openCreateAgent} />
 
         {!!data?.length && (
           <AgentsSearchFilter

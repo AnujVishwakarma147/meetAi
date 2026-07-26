@@ -37,7 +37,7 @@ const statusConfig = {
   },
   upcoming: {
     className:
-      "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-400/20 dark:bg-violet-400/10 dark:text-violet-300",
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300",
     icon: Clock3,
     label: "Upcoming",
   },

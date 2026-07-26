@@ -2,13 +2,29 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 
 import { NewAgentDialog } from "./new-agent-dialog";
 
-export const AgentsListHeader = () => {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+interface AgentsListHeaderProps {
+  openCreateAgent?: boolean;
+}
+
+export const AgentsListHeader = ({
+  openCreateAgent = false,
+}: AgentsListHeaderProps) => {
+  const router = useRouter();
+  const [isDialogOpen, setIsDialogOpen] = useState(openCreateAgent);
+
+  const handleOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+
+    if (!open && openCreateAgent) {
+      router.replace("/agents", { scroll: false });
+    }
+  };
 
   return (
     <>
@@ -27,7 +43,7 @@ export const AgentsListHeader = () => {
       </header>
 
       <NewAgentDialog
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={handleOpenChange}
         open={isDialogOpen}
       />
     </>
