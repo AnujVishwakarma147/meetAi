@@ -26,7 +26,7 @@ export const ThemeToggle = () => {
       title={isDark ? "Light mode" : "Dark mode"}
       type="button"
     >
-      <span className="absolute inset-0 bg-gradient-to-br from-amber-300/15 to-emerald-400/15 opacity-0 transition-opacity group-hover:opacity-100" />
+      <span className="absolute inset-0 bg-linear-to-br from-amber-300/15 to-emerald-400/15 opacity-0 transition-opacity group-hover:opacity-100" />
 
       {isDark ? (
         <Sun
