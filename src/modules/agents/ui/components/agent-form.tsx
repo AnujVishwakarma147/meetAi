@@ -1,10 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bot, Check, Loader2, Sparkles, WandSparkles } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { GeneratedAvatar } from "@/components/generated-avatar";
 import { Button } from "@/components/ui/button";
@@ -18,57 +16,34 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useTRPC } from "@/trpc/client";
 
 import { createAgentSchema } from "../../schemas";
 import type { CreateAgentInput } from "../../types";
 
 interface AgentFormProps {
+  defaultValues?: CreateAgentInput;
+  errorMessage?: string;
+  isPending?: boolean;
   onCancel: () => void;
-  onSuccess: () => void;
+  onSubmit: (values: CreateAgentInput) => void;
 }
 
-export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
+export const AgentForm = ({
+  defaultValues,
+  errorMessage,
+  isPending = false,
+  onCancel,
+  onSubmit,
+}: AgentFormProps) => {
   const form = useForm<CreateAgentInput>({
     resolver: zodResolver(createAgentSchema),
     defaultValues: {
-      name: "",
-      instructions: "",
+      name: defaultValues?.name ?? "",
+      instructions: defaultValues?.instructions ?? "",
     },
   });
   const agentName =
     useWatch({ control: form.control, name: "name" }).trim() || "New agent";
-
-  const createAgent = useMutation(
-    trpc.agents.create.mutationOptions({
-      onSuccess: (createdAgent) => {
-        queryClient.setQueryData(
-          trpc.agents.getMany.queryKey(),
-          (currentAgents) => [
-            createdAgent,
-            ...(currentAgents ?? []).filter(
-              (agent) => agent.id !== createdAgent.id,
-            ),
-          ],
-        );
-        form.reset();
-        onSuccess();
-        toast.success(`${createdAgent.name} is ready to use.`);
-        void queryClient.invalidateQueries(
-          trpc.agents.getMany.queryFilter(),
-        );
-      },
-      onError: (error) => {
-        toast.error(error.message || "Unable to create agent. Try again.");
-      },
-    }),
-  );
-
-  const onSubmit = (values: CreateAgentInput) => {
-    createAgent.mutate(values);
-  };
 
   return (
     <Form {...form}>
@@ -158,16 +133,16 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
           ))}
         </div>
 
-        {createAgent.error && (
+        {errorMessage && (
           <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600" role="alert">
-            {createAgent.error.message || "Unable to create agent. Try again."}
+            {errorMessage}
           </p>
         )}
 
         <div className="flex flex-col-reverse gap-3 border-t border-zinc-100 pt-4 dark:border-white/10 sm:flex-row sm:justify-end">
           <Button
             className="h-11 cursor-pointer rounded-xl px-5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/8 dark:hover:text-white"
-            disabled={createAgent.isPending}
+            disabled={isPending}
             onClick={onCancel}
             type="button"
             variant="ghost"
@@ -176,11 +151,11 @@ export const AgentForm = ({ onCancel, onSuccess }: AgentFormProps) => {
           </Button>
           <Button
             className="h-11 cursor-pointer rounded-xl bg-linear-to-r from-emerald-500 to-green-600 px-6 font-semibold text-white shadow-lg shadow-emerald-500/25 transition hover:from-emerald-600 hover:to-green-700 focus-visible:ring-emerald-500/30"
-            disabled={createAgent.isPending}
+            disabled={isPending}
             type="submit"
           >
-            {createAgent.isPending && <Loader2 className="size-4 animate-spin" />}
-            {createAgent.isPending ? "Creating..." : "Create"}
+            {isPending && <Loader2 className="size-4 animate-spin" />}
+            {isPending ? "Creating..." : "Create"}
           </Button>
         </div>
         </div>

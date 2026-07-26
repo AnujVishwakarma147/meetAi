@@ -20,6 +20,9 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   emptyMessage?: string;
+  getRowLabel?: (row: TData) => string;
+  onRowClick?: (row: TData) => void;
+  onRowHover?: (row: TData) => void;
   showHeader?: boolean;
 }
 
@@ -27,6 +30,9 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   emptyMessage = "No agents found.",
+  getRowLabel,
+  onRowClick,
+  onRowHover,
   showHeader = false,
 }: DataTableProps<TData, TValue>) {
   // TanStack Table owns its internal memoization and returns stable table APIs.
@@ -64,9 +70,26 @@ export function DataTable<TData, TValue>({
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <TableRow
-                className="group relative h-22 border-zinc-100 transition-colors hover:bg-orange-50/50 dark:border-white/8 dark:hover:bg-orange-400/5"
+                aria-label={getRowLabel?.(row.original)}
+                className="group relative h-22 border-zinc-100 transition-colors hover:bg-orange-50/50 dark:border-white/8 dark:hover:bg-orange-400/5 data-[clickable=true]:cursor-pointer data-[clickable=true]:focus-visible:bg-orange-50/50 data-[clickable=true]:focus-visible:outline-none data-[clickable=true]:focus-visible:ring-2 data-[clickable=true]:focus-visible:ring-inset data-[clickable=true]:focus-visible:ring-emerald-500 dark:data-[clickable=true]:focus-visible:bg-orange-400/5"
+                data-clickable={Boolean(onRowClick)}
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                onClick={() => onRowClick?.(row.original)}
+                onFocus={() => onRowHover?.(row.original)}
+                onKeyDown={(event) => {
+                  if (!onRowClick) {
+                    return;
+                  }
+
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onRowClick(row.original);
+                  }
+                }}
+                onMouseEnter={() => onRowHover?.(row.original)}
+                role={onRowClick ? "link" : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell

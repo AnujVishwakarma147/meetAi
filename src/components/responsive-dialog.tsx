@@ -26,6 +26,7 @@ interface ResponsiveDialogProps {
   headerClassName?: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
+  overlayClassName?: string;
   title: string;
 }
 
@@ -36,6 +37,7 @@ export const ResponsiveDialog = ({
   headerClassName,
   onOpenChange,
   open,
+  overlayClassName,
   title,
 }: ResponsiveDialogProps) => {
   const isMobile = useIsMobile();
@@ -58,7 +60,10 @@ export const ResponsiveDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={className}>
+      <DialogContent
+        className={className}
+        overlayClassName={overlayClassName}
+      >
         <DialogHeader className={headerClassName}>
           <DialogTitle>{title}</DialogTitle>
           {description && (
